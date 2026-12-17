@@ -78,7 +78,7 @@ footer{text-align:center;color:#71819d;padding:25px;font-size:.84rem}
 <div class="modal-backdrop" id="modal"><div class="modal"><h3>Reset settings?</h3><p>This turns locking back on and clears your unlocks. For a teacher, it also restores class activity defaults and re-locks students’ activities.</p><div class="modal-actions"><button class="secondary" id="cancelReset">Cancel</button><button class="primary" id="confirmReset">Reset defaults</button></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const WORKER_BASE=location.protocol==='file:'?'https://frosty-dew-9991.lucas-necel.workers.dev':'';
+const WORKER_BASE='https://frosty-dew-9991.lucas-necel.workers.dev';
 const workerUrl=path=>`${WORKER_BASE}${path}`;
 const modes={
  tables:{title:'Times Tables',hint:'Choose a times table to practise.',color:'orange'},
