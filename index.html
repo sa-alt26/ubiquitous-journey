@@ -78,6 +78,8 @@ footer{text-align:center;color:#71819d;padding:25px;font-size:.84rem}
 <div class="modal-backdrop" id="modal"><div class="modal"><h3>Reset settings?</h3><p>This turns locking back on and clears your unlocks. For a teacher, it also restores class activity defaults and re-locks students’ activities.</p><div class="modal-actions"><button class="secondary" id="cancelReset">Cancel</button><button class="primary" id="confirmReset">Reset defaults</button></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
+const WORKER_BASE=location.protocol==='file:'?'https://frosty-dew-9991.lucas-necel.workers.dev':'';
+const workerUrl=path=>`${WORKER_BASE}${path}`;
 const modes={
  tables:{title:'Times Tables',hint:'Choose a times table to practise.',color:'orange'},
  division:{title:'Division Facts',hint:'Choose a divisor to practise.',color:'teal'},
@@ -101,7 +103,7 @@ function renderTiles(){
 function setSession(data){session=data?.access_token?{access_token:data.access_token,refresh_token:data.refresh_token,user:data.user}:null;if(session)localStorage.setItem('ub-session',JSON.stringify(session));else localStorage.removeItem('ub-session');}
 async function supa(path,{method='GET',body,headers={},auth=true,retry=true}={}){
  const h=new Headers(headers);if(body!==undefined&&!h.has('Content-Type'))h.set('Content-Type','application/json');if(auth&&session?.access_token)h.set('Authorization',`Bearer ${session.access_token}`);
- const response=await fetch('/api/supabase'+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body)});let data=null;try{data=await response.json()}catch{}
+  const response=await fetch(workerUrl('/api/supabase'+path),{method,headers:h,body:body===undefined?undefined:JSON.stringify(body)});let data=null;try{data=await response.json()}catch{}
  if(response.status===401&&retry&&session?.refresh_token&&!path.startsWith('/auth/')){const fresh=await supa('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:session.refresh_token},auth:false,retry:false});if(fresh?.access_token){setSession(fresh);return supa(path,{method,body,headers,auth:true,retry:false})}}
  if(!response.ok)throw new Error(data?.msg||data?.message||data?.error_description||data?.error||`Supabase request failed (${response.status})`);return data;
 }
@@ -160,7 +162,7 @@ $('unlockStudentBtn').onclick=async()=>{const userId=$('studentSelect').value,ac
 $('teacherBtn').onclick=()=>{
  const answer=prompt('TEACHER CHECK\nTo enter Advanced Settings, solve this question:\n\nWhat is 215 modulus 173?');
  if(answer===null)return;
- fetch('/api/teacher-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answer})})
+  fetch(workerUrl('/api/teacher-verify'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answer})})
   .then(async response=>({response,result:await response.json()}))
   .then(({response,result})=>{
    if(!response.ok){alert(result.error||'Teacher verification is unavailable.');return;}
